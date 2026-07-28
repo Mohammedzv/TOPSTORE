@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Store - لوحة التحكم</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
+        body { background-color: #121212; color: #fff; padding-bottom: 50px; }
+        header { background: #1f1f1f; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ff9800; }
+        header h1 { color: #ff9800; font-size: 20px; }
+        .back-btn { background: #333; color: #fff; padding: 6px 12px; border: none; border-radius: 5px; text-decoration: none; font-size: 14px; }
+        .container { padding: 15px; max-width: 500px; margin: auto; }
+        .form-box { background: #1e1e1e; padding: 15px; border-radius: 8px; border: 1px solid #333; margin-top: 15px; }
+        .form-box h3 { margin-bottom: 12px; color: #ff9800; font-size: 18px; }
+        label { display: block; margin-bottom: 5px; font-size: 14px; color: #ccc; }
+        input { width: 100%; padding: 10px; margin-bottom: 12px; background: #2a2a2a; border: 1px solid #444; color: #fff; border-radius: 5px; }
+        button { background: #ff9800; color: #121212; border: none; padding: 10px; width: 100%; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 15px; }
+        .product-item { background: #1a1a1a; padding: 10px; margin-top: 8px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #333; }
+        .delete-btn { background: #d32f2f; color: #fff; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>لوحة تحكم الأدمن ⚙️</h1>
+        <a href="index.html" class="back-btn">المرور للمتجر 🏠</a>
+    </header>
+
+    <div class="container">
+        <div class="form-box">
+            <h3>إضافة منتج جديد</h3>
+            <label>اسم الهاتف أو الإكسسوار:</label>
+            <input type="text" id="pName" placeholder="مثال: iPhone 13 Pro Max">
+            
+            <label>السعر (بالجنيه):</label>
+            <input type="number" id="pPrice" placeholder="مثال: 35000">
+            
+            <label>رابط الصورة (URL):</label>
+            <input type="text" id="pImage" placeholder="رابط صورة المنتج من الإنترنت">
+            
+            <button onclick="addProduct()">حفظ ونشر المنتج</button>
+        </div>
+
+        <div style="margin-top: 25px;">
+            <h3 style="margin-bottom: 10px; font-size: 16px;">المنتجات الحالية في المتجر:</h3>
+            <div id="adminProductsList"></div>
+        </div>
+    </div>
+
+    <script>
+        function getProducts() {
+            return JSON.parse(localStorage.getItem('topStoreProducts')) || [];
+        }
+
+        function saveProducts(products) {
+            localStorage.setItem('topStoreProducts', JSON.stringify(products));
+        }
+
+        function addProduct() {
+            const name = document.getElementById('pName').value.trim();
+            const price = document.getElementById('pPrice').value.trim();
+            const image = document.getElementById('pImage').value.trim();
+
+            if (!name || !price) {
+                alert('برجاء كتابة اسم المنتج والسعر على الأقل!');
+                return;
+            }
+
+            let products = getProducts();
+            products.push({ name, price, image });
+            saveProducts(products);
+
+            document.getElementById('pName').value = '';
+            document.getElementById('pPrice').value = '';
+            document.getElementById('pImage').value = '';
+
+            loadAdminProducts();
+            alert('تمت إضافة المنتج بنجاح وتحديث المتجر!');
+        }
+
+    function deleteProduct(index) {
+        let products = getProducts();
+        products.splice(index, 1);
+        saveProducts(products);
+        loadAdminProducts();
+    }
+
+    function loadAdminProducts() {
+        const list = document.getElementById('adminProductsList');
+        let products = getProducts();
+
+        if (products.length === 0) {
+            list.innerHTML = '<p style="color:#777; font-size:14px;">لا توجد منتجات مسجلة.</p>';
+            return;
+        }
+
+        list.innerHTML = '';
+        products.forEach((product, index) => {
+            list.innerHTML += `
+                <div class="product-item">
+                    <span><b>${product.name}</b> - ${product.price} ج.م</span>
+                    <button class="delete-btn" onclick="deleteProduct(${index})">حذف</button>
+                </div>
+            `;
+        });
+    }
+
+    window.onload = loadAdminProducts;
+</script>
+</body>
+</html>

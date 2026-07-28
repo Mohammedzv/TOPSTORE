@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Store - متجر الهواتف</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
+        body { background-color: #121212; color: #fff; padding-bottom: 70px; }
+        header { background: #1f1f1f; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ff9800; position: sticky; top: 0; z-index: 100; }
+        header h1 { color: #ff9800; font-size: 20px; }
+        .header-btns { display: flex; gap: 10px; align-items: center; }
+        .admin-btn, .cart-btn { background: #ff9800; color: #121212; padding: 6px 12px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 13px; display: flex; align-items: center; gap: 5px; }
+        .cart-btn { background: #2e7d32; color: #fff; }
+        .container { padding: 15px; }
+        .banner { background: linear-gradient(135deg, #ff9800, #e65100); padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px; }
+        .banner h2 { font-size: 18px; margin-bottom: 5px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+        .product-card { background: #1e1e1e; border-radius: 8px; padding: 12px; text-align: center; border: 1px solid #333; display: flex; flex-direction: column; justify-content: space-between; }
+        .product-card img { width: 100%; height: 120px; object-fit: cover; border-radius: 5px; margin-bottom: 8px; }
+        .product-card h3 { font-size: 15px; margin-bottom: 5px; color: #fff; }
+        .product-card .price { color: #ff9800; font-weight: bold; margin-bottom: 10px; font-size: 14px; }
+        .add-btn { background: #ff9800; color: #121212; border: none; padding: 8px; width: 100%; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .no-products { text-align: center; color: #777; margin-top: 40px; }
+
+        /* نافذة السلة والطلب المنبثقة */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
+        .modal-content { background: #1e1e1e; width: 100%; max-width: 400px; padding: 20px; border-radius: 10px; border: 1px solid #444; max-height: 90vh; overflow-y: auto; }
+        .modal-content h3 { color: #ff9800; margin-bottom: 15px; font-size: 18px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; background: #2a2a2a; padding: 8px 10px; margin-bottom: 8px; border-radius: 5px; font-size: 14px; }
+        .remove-btn { background: #d32f2f; color: #fff; border: none; padding: 3px 8px; border-radius: 3px; cursor: pointer; font-size: 11px; }
+        .total-box { margin: 15px 0; font-weight: bold; font-size: 16px; color: #4caf50; display: flex; justify-content: space-between; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 13px; color: #ccc; }
+        .form-group input { width: 100%; padding: 9px; background: #2a2a2a; border: 1px solid #444; color: #fff; border-radius: 5px; font-size: 14px; }
+        .checkout-btn { background: #25d366; color: #fff; border: none; padding: 10px; width: 100%; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 15px; margin-top: 10px; }
+        .close-modal { background: #444; color: #fff; border: none; padding: 8px; width: 100%; border-radius: 5px; cursor: pointer; margin-top: 5px; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Top Store 📱</h1>
+        <div class="header-btns">
+            <button class="cart-btn" onclick="toggleCartModal()">🛒 السلة (<span id="cartCount">0</span>)</button>
+            <a href="admin.html" class="admin-btn">⚙️ الأدمن</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="banner">
+            <h2>أقوى عروض الهواتف والإكسسوارات</h2>
+            <p>اختار منتجاتك وحطها في السلة واطلبها بسهولة!</p>
+        </div>
+
+        <div id="productsList" class="products-grid">
+            <!-- المنتجات هتظهر هنا أوتوماتيك -->
+        </div>
+    </div>
+
+    <!-- نافذة السلة وإتمام الطلب -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <h3>سلة المشتريات الخاصة بك</h3>
+            <div id="cartItemsList">
+                <p style="color:#777; font-size:13px;">السلة فارغة حالياً.</p>
+            </div>
+            
+            <div class="total-box">
+                <span>الإجمالي:</span>
+                <span id="cartTotal">0 ج.م</span>
+            </div>
+
+            <div id="checkoutForm" style="display:none; margin-top: 15px; border-top: 1px solid #333; padding-top: 15px;">
+                <h3 style="font-size: 16px; margin-bottom: 10px;">بيانات الاستلام / الدليفري:</h3>
+                <div class="form-group">
+                    <label>اسمك الكامل:</label>
+                    <input type="text" id="custName" placeholder="أدخل اسمك هنا">
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف:</label>
+                    <input type="tel" id="custPhone" placeholder="رقم تليفونك للتواصل">
+                </div>
+                <div class="form-group">
+                    <label>العنوان بالتفصيل:</label>
+                    <input type="text" id="custAddress" placeholder="المنطقة، الشارع، رقم الحظيرة/المنزل">
+                </div>
+                <button class="checkout-btn" onclick="sendWhatsAppOrder()">إرسال الطلب عبر واتساب 📲</button>
+            </div>
+
+            <button class="close-modal" onclick="toggleCartModal()">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        // ضع رقم واتساب الخاص بالمحل هنا (المفتاح الدولي + الرقم بدون علامة +)
+        const whatsappNumber = "201000000000"; // استبدل هذا الرقم برقمك الحقيقي
+
+        function getProducts() {
+            return JSON.parse(localStorage.getItem('topStoreProducts')) || [];
+        }
+
+        function getCart() {
+            return JSON.parse(localStorage.getItem('topStoreCart')) || [];
+        }
+
+        function saveCart(cart) {
+            localStorage.setItem('topStoreCart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        function loadProducts() {
+            const productsList = document.getElementById('productsList');
+            let products = getProducts();
+
+            if (products.length === 0) {
+                productsList.innerHTML = '<div class="no-products"><p>لا توجد منتجات مضافة حالياً. تابعنا قريباً!</p></div>';
+                return;
+            }
+
+            productsList.innerHTML = '';
+            products.forEach((product, index) => {
+                productsList.innerHTML += `
+                    <div class="product-card">
+                        <div>
+                            <img src="${product.image || 'https://via.placeholder.com/150'}" alt="${product.name}">
+                            <h3>${product.name}</h3>
+                            <div class="price">${product.price} ج.م</div>
+                        </div>
+                        <button class="add-btn" onclick="addToCart(${index})">إضافة للسلة 🛒</button>
+                    </div>
+                `;
+            });
+            updateCartCount();
+        }
+
+        function addToCart(index) {
+            let products = getProducts();
+            let cart = getCart();
+            
+            cart.push(products[index]);
+            saveCart(cart);
+            alert('تمت إضافة "' + products[name = products[index].name] + products[index].name + '" إلى السلة بنجاح!');
+        }
+
+        function updateCartCount() {
+            let cart = getCart();
+            document.getElementById('cartCount').innerText = cart.length;
+        }
+
+        function toggleCartModal() {
+            const modal = document.getElementById('cartModal');
+            if (modal.style.display === 'flex') {
+                modal.style.display = 'none';
+            } else {
+                renderCartDetails();
+                modal.style.display = 'flex';
+            }
+        }
+
+        function renderCartDetails() {
+            let cart = getCart();
+            const listDiv = document.getElementById('cartItemsList');
+            const checkoutForm = document.getElementById('checkoutForm');
+            const totalSpan = document.getElementById('cartTotal');
+
+            if (cart.length === 0) {
+                listDiv.innerHTML = '<p style="color:#777; font-size:13px;">السلة فارغة حالياً.</p>';
+                totalSpan.innerText = '0 ج.م';
+                checkoutForm.style.display = 'none';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += parseFloat(item.price || 0);
+                html += `
+                    <div class="cart-item">
+                        <span>${item.name} - <b>${item.price} ج.م</b></span>
+                        <button class="remove-btn" onclick="removeFromCart(${index})">حذف</button>
+                    </div>
+                `;
+            });
+
+            listDiv.innerHTML = html;
+            totalSpan.innerText = total + ' ج.م';
+            checkoutForm.style.display = 'block';
+        }
+
+        function removeFromCart(index) {
+            let cart = getCart();
+            cart.splice(index, 1);
+            saveCart(cart);
+            renderCartDetails();
+        }
+
+        function sendWhatsAppOrder() {
+            let name = document.getElementById('custName').value.trim();
+            let phone = document.getElementById('custPhone').value.trim();
+            let address = document.getElementById('custAddress').value.trim();
+
+            if (!name || !phone || !address) {
+                alert('من فضلك املأ جميع بيانات الاستلام (الاسم، التليفون، العنوان)!');
+                return;
+            }
+
+            let cart = getCart();
+            if (cart.length === 0) {
+                alert('السلة فارغة!');
+                return;
+            }
+
+            let orderText = `*طلب جديد من متجر Top Store* 📱%0A`;
+            orderText += `--------------------------------%0A`;
+            orderText += `👤 *الاسم:* ${name}%0A`;
+            orderText += `📞 *الهاتف:* ${phone}%0A`;
+            orderText += `📍 *العنوان:* ${address}%0A`;
+            orderText += `--------------------------------%0A`;
+            orderText += `🛒 *المنتجات المطلوبة:*%0A`;
+
+            let total = 0;
+            cart.forEach((item, i) => {
+                orderText += `${i + 1}. ${item.name} - ${item.price} ج.م%0A`;
+                total += parseFloat(item.price || 0);
+            });
+
+            orderText += `--------------------------------%0A`;
+            orderText += `💰 *الإجمالي الكلي:* *${total} ج.م*`;
+
+            // تفريغ السلة بعد إرسال الطلب
+            localStorage.removeItem('topStoreCart');
+
+            // فتح الواتساب برابط مباشر بالرسالة المفصلة
+            let whatsappUrl = `https://wa.me/${whatsappNumber}?text=${orderText}`;
+            window.open(whatsappUrl, '_blank');
+            
+            toggleCartModal();
+            loadProducts();
+        }
+
+        window.onload = loadProducts;
+    </script>
+</body>
+</html>
