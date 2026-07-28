@@ -5,36 +5,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Top Store - متجر الهواتف</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
-        body { background-color: #121212; color: #fff; padding-bottom: 70px; }
-        header { background: #1f1f1f; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ff9800; position: sticky; top: 0; z-index: 100; }
-        header h1 { color: #ff9800; font-size: 20px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: #f4f6f9; color: #333; padding-bottom: 70px; }
+        
+        /* الهيدر */
+        header { background: #ffffff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        header h1 { color: #007bff; font-size: 22px; font-weight: bold; }
         .header-btns { display: flex; gap: 10px; align-items: center; }
-        .admin-btn, .cart-btn { background: #ff9800; color: #121212; padding: 6px 12px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 13px; display: flex; align-items: center; gap: 5px; }
-        .cart-btn { background: #2e7d32; color: #fff; }
-        .container { padding: 15px; }
-        .banner { background: linear-gradient(135deg, #ff9800, #e65100); padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px; }
-        .banner h2 { font-size: 18px; margin-bottom: 5px; }
-        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
-        .product-card { background: #1e1e1e; border-radius: 8px; padding: 12px; text-align: center; border: 1px solid #333; display: flex; flex-direction: column; justify-content: space-between; }
-        .product-card img { width: 100%; height: 120px; object-fit: cover; border-radius: 5px; margin-bottom: 8px; }
-        .product-card h3 { font-size: 15px; margin-bottom: 5px; color: #fff; }
-        .product-card .price { color: #ff9800; font-weight: bold; margin-bottom: 10px; font-size: 14px; }
-        .add-btn { background: #ff9800; color: #121212; border: none; padding: 8px; width: 100%; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; }
-        .no-products { text-align: center; color: #777; margin-top: 40px; }
+        .admin-btn, .cart-btn { background: #e9ecef; color: #495057; padding: 8px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 13px; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .cart-btn { background: #28a745; color: #fff; }
+        .cart-btn:hover { background: #218838; }
+        .admin-btn:hover { background: #dee2e6; }
 
-        /* نافذة السلة والطلب المنبثقة */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
-        .modal-content { background: #1e1e1e; width: 100%; max-width: 400px; padding: 20px; border-radius: 10px; border: 1px solid #444; max-height: 90vh; overflow-y: auto; }
-        .modal-content h3 { color: #ff9800; margin-bottom: 15px; font-size: 18px; }
-        .cart-item { display: flex; justify-content: space-between; align-items: center; background: #2a2a2a; padding: 8px 10px; margin-bottom: 8px; border-radius: 5px; font-size: 14px; }
-        .remove-btn { background: #d32f2f; color: #fff; border: none; padding: 3px 8px; border-radius: 3px; cursor: pointer; font-size: 11px; }
-        .total-box { margin: 15px 0; font-weight: bold; font-size: 16px; color: #4caf50; display: flex; justify-content: space-between; }
+        .container { max-width: 1200px; margin: auto; padding: 15px; }
+
+        /* شريط العروض المتحرك في منتصف الصفحة */
+        .promo-slider { background: linear-gradient(135deg, #007bff, #0056b3); color: #fff; padding: 25px; border-radius: 12px; text-align: center; margin: 15px 0 25px 0; box-shadow: 0 4px 15px rgba(0,123,255,0.2); }
+        .promo-slider h2 { font-size: 20px; margin-bottom: 8px; }
+        .promo-slider p { font-size: 14px; opacity: 0.9; }
+
+        /* شبكة المنتجات */
+        .section-title { font-size: 18px; margin-bottom: 15px; color: #2c3e50; font-weight: bold; border-right: 4px solid #007bff; padding-right: 8px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+        .product-card { background: #ffffff; border-radius: 10px; padding: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #eaeaea; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s; }
+        .product-card:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .product-card img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa; }
+        .product-card h3 { font-size: 15px; margin-bottom: 5px; color: #2c3e50; }
+        .product-card .price { color: #e67e22; font-weight: bold; margin-bottom: 10px; font-size: 15px; }
+        .add-btn { background: #007bff; color: #fff; border: none; padding: 8px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s; }
+        .add-btn:hover { background: #0056b3; }
+        .no-products { text-align: center; color: #888; margin-top: 40px; grid-column: 1 / -1; font-size: 14px; }
+
+        /* نافذة السلة والطلب */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; padding: 15px; backdrop-filter: blur(3px); }
+        .modal-content { background: #ffffff; color: #333; width: 100%; max-width: 400px; padding: 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); max-height: 90vh; overflow-y: auto; }
+        .modal-content h3 { color: #007bff; margin-bottom: 15px; font-size: 18px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 10px; margin-bottom: 8px; border-radius: 8px; font-size: 13px; border: 1px solid #eee; }
+        .remove-btn { background: #dc3545; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; }
+        .total-box { margin: 15px 0; font-weight: bold; font-size: 16px; color: #28a745; display: flex; justify-content: space-between; background: #e8f5e9; padding: 10px; border-radius: 8px; }
         .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; margin-bottom: 5px; font-size: 13px; color: #ccc; }
-        .form-group input { width: 100%; padding: 9px; background: #2a2a2a; border: 1px solid #444; color: #fff; border-radius: 5px; font-size: 14px; }
-        .checkout-btn { background: #25d366; color: #fff; border: none; padding: 10px; width: 100%; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 15px; margin-top: 10px; }
-        .close-modal { background: #444; color: #fff; border: none; padding: 8px; width: 100%; border-radius: 5px; cursor: pointer; margin-top: 5px; font-size: 13px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 13px; color: #555; font-weight: 600; }
+        .form-group input { width: 100%; padding: 10px; background: #f8f9fa; border: 1px solid #ced4da; color: #333; border-radius: 8px; font-size: 14px; }
+        .form-group input:focus { border-color: #007bff; outline: none; }
+        .checkout-btn { background: #25d366; color: #fff; border: none; padding: 11px; width: 100%; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; margin-top: 10px; transition: 0.2s; }
+        .checkout-btn:hover { background: #20ba5a; }
+        .close-modal { background: #6c757d; color: #fff; border: none; padding: 9px; width: 100%; border-radius: 8px; cursor: pointer; margin-top: 6px; font-size: 13px; }
     </style>
 </head>
 <body>
@@ -43,16 +58,18 @@
         <h1>Top Store 📱</h1>
         <div class="header-btns">
             <button class="cart-btn" onclick="toggleCartModal()">🛒 السلة (<span id="cartCount">0</span>)</button>
-            <a href="admin.html" class="admin-btn">⚙️ الأدمن</a>
+            <button class="admin-btn" onclick="adminLogin()">⚙️ الأدمن</button>
         </div>
     </header>
 
     <div class="container">
-        <div class="banner">
-            <h2>أقوى عروض الهواتف والإكسسوارات</h2>
-            <p>اختار منتجاتك وحطها في السلة واطلبها بسهولة!</p>
+        <!-- شريط العروض المتحرك في منتصف الصفحة -->
+        <div class="promo-slider">
+            <h2>🔥 أقوى عروض الهواتف والإكسسوارات الأصلية</h2>
+            <p>ضمان حقيقي، توصيل سريع لحد باب البيت، أو الاستلام من المحل مباشرة!</p>
         </div>
 
+        <div class="section-title">أحدث المنتجات المتاحة</div>
         <div id="productsList" class="products-grid">
             <!-- المنتجات هتظهر هنا أوتوماتيك -->
         </div>
@@ -71,8 +88,8 @@
                 <span id="cartTotal">0 ج.م</span>
             </div>
 
-            <div id="checkoutForm" style="display:none; margin-top: 15px; border-top: 1px solid #333; padding-top: 15px;">
-                <h3 style="font-size: 16px; margin-bottom: 10px;">بيانات الاستلام / الدليفري:</h3>
+            <div id="checkoutForm" style="display:none; margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                <h3 style="font-size: 15px; margin-bottom: 10px; color:#333;">بيانات الاستلام / الدليفري:</h3>
                 <div class="form-group">
                     <label>اسمك الكامل:</label>
                     <input type="text" id="custName" placeholder="أدخل اسمك هنا">
@@ -93,8 +110,18 @@
     </div>
 
     <script>
-        // ضع رقم واتساب الخاص بالمحل هنا (المفتاح الدولي + الرقم بدون علامة +)
-        const whatsappNumber = "201000000000"; // استبدل هذا الرقم برقمك الحقيقي
+        const whatsappNumber = "201000000000"; // استبدل هذا الرقم برقم واتساب المحل الحقيقي
+
+        // نظام تسجيل دخول الأدمن بكلمة مرور سرية
+        function adminLogin() {
+            let password = prompt("أدخل كلمة مرور لوحة التحكم الخاصة بالأدمن:");
+            // كلمة المرور الافتراضية هنا هي 1234 (يمكنك تغييرها للرقم اللي تحبه)
+            if (password === "1234") {
+                window.location.href = "admin.html";
+            } else if (password !== null) {
+                alert("كلمة المرور غير صحيحة! هذه الصفحة مخصصة للأدمن فقط.");
+            }
+        }
 
         function getProducts() {
             return JSON.parse(localStorage.getItem('topStoreProducts')) || [];
@@ -140,7 +167,7 @@
             
             cart.push(products[index]);
             saveCart(cart);
-            alert('تمت إضافة "' + products[name = products[index].name] + products[index].name + '" إلى السلة بنجاح!');
+            alert('تمت إضافة "' + products[index].name + '" إلى السلة بنجاح!');
         }
 
         function updateCartCount() {
@@ -171,11 +198,17 @@
                 return;
             }
 
-            let html = '';
+            let, html = '';
             let total = 0;
             cart.forEach((item, index) => {
                 total += parseFloat(item.price || 0);
-                html += `
+                listDiv.innerHTML += ''; // حماية إضافية
+            });
+
+            // بناء العناصر بشكل صحيح
+            let cleanHtml = '';
+            cart.forEach((item, index) => {
+                cleanHtml += `
                     <div class="cart-item">
                         <span>${item.name} - <b>${item.price} ج.م</b></span>
                         <button class="remove-btn" onclick="removeFromCart(${index})">حذف</button>
@@ -183,7 +216,7 @@
                 `;
             });
 
-            listDiv.innerHTML = html;
+            listDiv.innerHTML = cleanHtml;
             totalSpan.innerText = total + ' ج.م';
             checkoutForm.style.display = 'block';
         }
@@ -228,10 +261,8 @@
             orderText += `--------------------------------%0A`;
             orderText += `💰 *الإجمالي الكلي:* *${total} ج.م*`;
 
-            // تفريغ السلة بعد إرسال الطلب
             localStorage.removeItem('topStoreCart');
 
-            // فتح الواتساب برابط مباشر بالرسالة المفصلة
             let whatsappUrl = `https://wa.me/${whatsappNumber}?text=${orderText}`;
             window.open(whatsappUrl, '_blank');
             
